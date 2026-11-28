@@ -214,17 +214,18 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "ballet size up",
-        "your ballet will kill more enemy.",
+        "bullet size up",
+        "your bullet will kill more enemy.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
-            SDL_Log("balletsize up");
+
+            SDL_Log("bulletsize up");
         }
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "",
-        "",
+        "bullet speed up",
+        "your bullet will be fast.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
 
@@ -254,6 +255,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                     state->life=5;
                     state->exp = 0;
                     state->goal_exp = 10;
+                    state->speed = 1;
                     state->current_Stage = state->stages[i];
                     state->window_size = 1;
                     state->time = 0.0f;
@@ -337,13 +339,13 @@ void BattleScene(void *appstate){
     state->time += deltaTime;
     const bool *key = SDL_GetKeyboardState(NULL);
     if(key[SDL_SCANCODE_W]){
-        state->me_rect.y -= 3.0f*state->speed;
+        state->me_rect.y -= 1.5f*state->speed;
     }if(key[SDL_SCANCODE_S]){
-        state->me_rect.y += 3.0f*state->speed;
+        state->me_rect.y += 1.5f*state->speed;
     }if(key[SDL_SCANCODE_A]){
-        state->me_rect.x -= 3.0f*state->speed;
+        state->me_rect.x -= 1.5f*state->speed;
     }if(key[SDL_SCANCODE_D]){
-        state->me_rect.x += 3.0f*state->speed;
+        state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
         state->bullets.push_back(Bullet({state->me_rect.x+(70/2.0f)-10.0f,state->me_rect.y,40.0f,40.0f},BulletRotation::me));
