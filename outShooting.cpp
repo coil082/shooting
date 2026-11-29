@@ -235,6 +235,16 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
             SDL_Log("powerup");
         }
     ));
+    state->powerups.push_back(make_unique<Powerup>(
+        state,
+        "life up",
+        "2 life up",
+        [](void* appstate)->void{
+            AppState *state = (AppState*)appstate;
+            state->life+=2;
+            SDL_Log("life up");
+        }
+    ));
     *appstate = state;
     return SDL_APP_CONTINUE;
 }
