@@ -348,7 +348,9 @@ void BattleScene(void *appstate){
         state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
-        state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-20.0f,state->me_rect.y,40.0f,40.0f},BulletRotation::me));
+        float bullet_w = 40.0f;
+        float bullet_h = 40.0f;
+        state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-bullet_w/2.0f,state->me_rect.y,bullet_w,bullet_h},BulletRotation::me));
         state->bullet_cooldown = 270;
     }
     
