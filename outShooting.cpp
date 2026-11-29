@@ -42,6 +42,7 @@ struct AppState{
     float speed;
     vector<Bullet> bullets;
     float bullet_size_up;
+    float bullet_speed_up;
     SDL_Texture *bullet_texture;
     float bullet_cooldown;
     SDL_Texture *life_texture;
@@ -57,6 +58,7 @@ struct AppState{
     vector<Stage> stages;
     Stage current_Stage{"1-1"};
     mt19937 engine;
+    uniform_int_distribution<> dist;
 
     AppState() : engine(std::random_device{}()) {}
 };
@@ -90,6 +92,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     state->goal_exp = 10;
     state->speed = 1;
     state->bullet_size_up=1;
+    state->bullet_speed_up=1;
     state->enemy_texture = NULL;
     state->bullet_texture = NULL;
     state->life_texture = NULL;
@@ -229,7 +232,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
         "your bullet will be fast.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
-
+            state->bullet_speed_up*=1.5;
             SDL_Log("powerup");
         }
     ));
@@ -258,6 +261,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                     state->goal_exp = 10;
                     state->speed = 1;
                     state->bullet_size_up=1;
+                    state->bullet_speed_up=1;
                     state->current_Stage = state->stages[i];
                     state->window_size = 1;
                     state->time = 0.0f;
@@ -373,7 +377,7 @@ void BattleScene(void *appstate){
 
     for(auto& bullet: state->bullets){
         if(!bullet.isAlive()){continue;}
-        bullet.move();
+        bullet.move(state->bullet_speed_up);
         bullet.update_dead(state->window_w/state->window_size,state->window_h/state->window_size);
         SDL_RenderTexture(state->renderer, state->bullet_texture, NULL,&bullet.rect);
     }
