@@ -348,8 +348,8 @@ void BattleScene(void *appstate){
         state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
-        state->bullets.push_back(Bullet({state->me_rect.x+(70/2.0f)-10.0f,state->me_rect.y,40.0f,40.0f},BulletRotation::me));
-        state->bullet_cooldown = 90;
+        state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-20.0f,state->me_rect.y,40.0f,40.0f},BulletRotation::me));
+        state->bullet_cooldown = 270;
     }
     
     for(auto& enemy_spawn:state->current_Stage.enemy_spawns){
