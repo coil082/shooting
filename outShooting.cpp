@@ -293,6 +293,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                     state->speed = 1;
                     state->bullet_size_up=1;
                     state->bullet_speed_up=1;
+                    state->bullet_cooldown_reset=500;
+                    state->me_rect.w=70;
+                    state->me_rect.h=70;
                     state->current_Stage = state->stages[i];
                     state->window_size = 1;
                     state->time = 0.0f;
