@@ -380,13 +380,13 @@ void BattleScene(void *appstate){
     state->bullet_cooldown-=deltaTime;
     state->time += deltaTime;
     const bool *key = SDL_GetKeyboardState(NULL);
-    if(key[SDL_SCANCODE_W]){
+    if(key[SDL_SCANCODE_W]&&state->me_rect.y>0){
         state->me_rect.y -= 1.5f*state->speed;
-    }if(key[SDL_SCANCODE_S]){
+    }if(key[SDL_SCANCODE_S]&&state->me_rect.y+state->me_rect.h<state->window_h/state->window_size){
         state->me_rect.y += 1.5f*state->speed;
-    }if(key[SDL_SCANCODE_A]){
+    }if(key[SDL_SCANCODE_A]&&state->me_rect.x>0){
         state->me_rect.x -= 1.5f*state->speed;
-    }if(key[SDL_SCANCODE_D]){
+    }if(key[SDL_SCANCODE_D]&&state->me_rect.x+state->me_rect.w<state->window_w/state->window_size){
         state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
