@@ -45,6 +45,7 @@ struct AppState{
     float bullet_speed_up;
     SDL_Texture *bullet_texture;
     float bullet_cooldown;
+    float bullet_cooldown_reset;
     SDL_Texture *life_texture;
     vector<Enemy> enemies;
     SDL_Texture *enemy_texture;
@@ -98,6 +99,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     state->enemy_bullet_texture1 = NULL;
     state->enemy_bullet_texture2 = NULL;
     state->bullet_cooldown = 60;
+    state->bullet_cooldown_reset=500;
     state->time = 0.0f;
     state->previousTime = chrono::high_resolution_clock::now();
     SDL_Surface *surface = NULL;
@@ -256,6 +258,15 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
             SDL_Log("be small");
         }
     ));
+    state->powerups.push_back(make_unique<Powerup>(
+        state,
+        "bullet cooldown down",
+        "you can shoot early",
+        [](void* appstate)->void{
+            AppState *state = (AppState*)appstate;
+            state->bullet_cooldown_reset*=0.625;
+        }
+    ));
     *appstate = state;
     return SDL_APP_CONTINUE;
 }
@@ -379,7 +390,7 @@ void BattleScene(void *appstate){
         float bullet_w = 40.0f*state->bullet_size_up;
         float bullet_h = 40.0f*state->bullet_size_up;
         state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-bullet_w/2.0f,state->me_rect.y,bullet_w,bullet_h},BulletRotation::me));
-        state->bullet_cooldown = 270;
+        state->bullet_cooldown = state->bullet_cooldown_reset;
     }
     
     for(auto& enemy_spawn:state->current_Stage.enemy_spawns){
