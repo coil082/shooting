@@ -41,9 +41,11 @@ struct AppState{
     vector<int> powerup_numbers;
     float speed;
     vector<Bullet> bullets;
-    float bullet_size;
+    float bullet_size_up;
+    float bullet_speed_up;
     SDL_Texture *bullet_texture;
     float bullet_cooldown;
+    float bullet_cooldown_reset;
     SDL_Texture *life_texture;
     vector<Enemy> enemies;
     SDL_Texture *enemy_texture;
@@ -89,12 +91,15 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     state->exp = 0;
     state->goal_exp = 10;
     state->speed = 1;
+    state->bullet_size_up=1;
+    state->bullet_speed_up=1;
     state->enemy_texture = NULL;
     state->bullet_texture = NULL;
     state->life_texture = NULL;
     state->enemy_bullet_texture1 = NULL;
     state->enemy_bullet_texture2 = NULL;
     state->bullet_cooldown = 60;
+    state->bullet_cooldown_reset=500;
     state->time = 0.0f;
     state->previousTime = chrono::high_resolution_clock::now();
     SDL_Surface *surface = NULL;
@@ -214,21 +219,52 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "ballet size up",
-        "your ballet will kill more enemy.",
+        "bullet size up",
+        "your bullet will kill more enemy.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
-            SDL_Log("balletsize up");
+            state->bullet_size_up*=1.25;
+            SDL_Log("bulletsize up");
         }
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "",
-        "",
+        "bullet speed up",
+        "your bullet will be fast.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
-
+            state->bullet_speed_up*=1.5;
             SDL_Log("powerup");
+        }
+    ));
+    state->powerups.push_back(make_unique<Powerup>(
+        state,
+        "life up",
+        "2 life up",
+        [](void* appstate)->void{
+            AppState *state = (AppState*)appstate;
+            state->life+=2;
+            SDL_Log("life up");
+        }
+    ));
+    state->powerups.push_back(make_unique<Powerup>(
+        state,
+        "be small",
+        "you will be small",
+        [](void* appstate)->void{
+            AppState *state = (AppState*)appstate;
+            state->me_rect.w*=0.75;
+            state->me_rect.h*=0.75;
+            SDL_Log("be small");
+        }
+    ));
+    state->powerups.push_back(make_unique<Powerup>(
+        state,
+        "bullet cooldown down",
+        "you can shoot early",
+        [](void* appstate)->void{
+            AppState *state = (AppState*)appstate;
+            state->bullet_cooldown_reset*=0.625;
         }
     ));
     *appstate = state;
@@ -254,6 +290,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                     state->life=5;
                     state->exp = 0;
                     state->goal_exp = 10;
+                    state->speed = 1;
+                    state->bullet_size_up=1;
+                    state->bullet_speed_up=1;
                     state->current_Stage = state->stages[i];
                     state->window_size = 1;
                     state->time = 0.0f;
@@ -277,7 +316,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
             if(event->type == SDL_EVENT_FINGER_DOWN||event->type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                 if(event->button.x>dst_rect.x&&event->button.x<dst_rect.x+dst_rect.w&&event->button.y>dst_rect.y&&event->button.y<dst_rect.y+dst_rect.h){
                     state->powerups[state->powerup_numbers[i]]->effect(state);
+                    state->powerup_numbers.clear();
                     state->scene = Scene::battle;
+                    break;
                 }
             }
         }
@@ -337,17 +378,19 @@ void BattleScene(void *appstate){
     state->time += deltaTime;
     const bool *key = SDL_GetKeyboardState(NULL);
     if(key[SDL_SCANCODE_W]){
-        state->me_rect.y -= 3.0f*state->speed;
+        state->me_rect.y -= 1.5f*state->speed;
     }if(key[SDL_SCANCODE_S]){
-        state->me_rect.y += 3.0f*state->speed;
+        state->me_rect.y += 1.5f*state->speed;
     }if(key[SDL_SCANCODE_A]){
-        state->me_rect.x -= 3.0f*state->speed;
+        state->me_rect.x -= 1.5f*state->speed;
     }if(key[SDL_SCANCODE_D]){
-        state->me_rect.x += 3.0f*state->speed;
+        state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
-        state->bullets.push_back(Bullet({state->me_rect.x+(70/2.0f)-10.0f,state->me_rect.y,40.0f,40.0f},BulletRotation::me));
-        state->bullet_cooldown = 90;
+        float bullet_w = 40.0f*state->bullet_size_up;
+        float bullet_h = 40.0f*state->bullet_size_up;
+        state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-bullet_w/2.0f,state->me_rect.y,bullet_w,bullet_h},BulletRotation::me));
+        state->bullet_cooldown = state->bullet_cooldown_reset;
     }
     
     for(auto& enemy_spawn:state->current_Stage.enemy_spawns){
@@ -367,7 +410,7 @@ void BattleScene(void *appstate){
 
     for(auto& bullet: state->bullets){
         if(!bullet.isAlive()){continue;}
-        bullet.move();
+        bullet.move(state->bullet_speed_up);
         bullet.update_dead(state->window_w/state->window_size,state->window_h/state->window_size);
         SDL_RenderTexture(state->renderer, state->bullet_texture, NULL,&bullet.rect);
     }

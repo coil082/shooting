@@ -1,13 +1,13 @@
 #include "bullet.hpp"
 
 Bullet::Bullet(SDL_FRect rect_,BulletRotation rotation_):Creature(rect_),rotation(rotation_){};
-void Bullet::move(){
+void Bullet::move(float speed_up){
     switch(rotation){
             case BulletRotation::me:
-                rect.y -=2.0f;
+                rect.y -=2.0f*speed_up;
                 break;
             case BulletRotation::enemy:
-                rect.y += 1.0f;
+                rect.y += 1.0f*speed_up;
                 break;
         }
 };
