@@ -58,7 +58,6 @@ struct AppState{
     vector<Stage> stages;
     Stage current_Stage{"1-1"};
     mt19937 engine;
-    uniform_int_distribution<> dist;
 
     AppState() : engine(std::random_device{}()) {}
 };
@@ -285,7 +284,9 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
             if(event->type == SDL_EVENT_FINGER_DOWN||event->type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                 if(event->button.x>dst_rect.x&&event->button.x<dst_rect.x+dst_rect.w&&event->button.y>dst_rect.y&&event->button.y<dst_rect.y+dst_rect.h){
                     state->powerups[state->powerup_numbers[i]]->effect(state);
+                    state->powerup_numbers.clear();
                     state->scene = Scene::battle;
+                    break;
                 }
             }
         }
