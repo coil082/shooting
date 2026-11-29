@@ -41,7 +41,7 @@ struct AppState{
     vector<int> powerup_numbers;
     float speed;
     vector<Bullet> bullets;
-    float bullet_size;
+    float bullet_size_up;
     SDL_Texture *bullet_texture;
     float bullet_cooldown;
     SDL_Texture *life_texture;
@@ -89,6 +89,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     state->exp = 0;
     state->goal_exp = 10;
     state->speed = 1;
+    state->bullet_size_up=1;
     state->enemy_texture = NULL;
     state->bullet_texture = NULL;
     state->life_texture = NULL;
@@ -218,7 +219,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
         "your bullet will kill more enemy.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
-
+            state->bullet_size_up*=1.25;
             SDL_Log("bulletsize up");
         }
     ));
@@ -256,6 +257,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                     state->exp = 0;
                     state->goal_exp = 10;
                     state->speed = 1;
+                    state->bullet_size_up=1;
                     state->current_Stage = state->stages[i];
                     state->window_size = 1;
                     state->time = 0.0f;
@@ -348,8 +350,8 @@ void BattleScene(void *appstate){
         state->me_rect.x += 1.5f*state->speed;
     }
     if(key[SDL_SCANCODE_UP]&&state->bullet_cooldown<=0){
-        float bullet_w = 40.0f;
-        float bullet_h = 40.0f;
+        float bullet_w = 40.0f*state->bullet_size_up;
+        float bullet_h = 40.0f*state->bullet_size_up;
         state->bullets.push_back(Bullet({state->me_rect.x+(state->me_rect.w/2.0f)-bullet_w/2.0f,state->me_rect.y,bullet_w,bullet_h},BulletRotation::me));
         state->bullet_cooldown = 270;
     }
