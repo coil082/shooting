@@ -123,6 +123,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     SDL_GetWindowSize(state->window, &state->window_w, &state->window_h);
 
+    SDL_SetRenderDrawBlendMode(state->renderer,SDL_BLENDMODE_BLEND);
+
     surface = SDL_LoadPNG("/img/Me.png");
     enemy_surface = SDL_LoadPNG("/img/enemy.png");
     bullet_surface = SDL_LoadPNG("/img/bullet.png");
@@ -606,17 +608,7 @@ void BattleScene(void *appstate){
             enemy_spawn.spawned = true;
         }
     }
-    for(auto& zoomout:state->current_Stage.zoomouts){
-        if(zoomout.time<=state->time&&!zoomout.outed){
-            state->window_size *=zoomout.size;
-            if(state->me_rect.x+state->me_rect.w>state->window_w/state->window_size){
-                state->me_rect.x=state->window_w/state->window_size-state->me_rect.w;
-            }if(state->me_rect.y+state->me_rect.h>state->window_h/state->window_size){
-                state->me_rect.y=state->window_h/state->window_size-state->me_rect.h;
-            }
-            zoomout.outed=true;
-        }
-    }
+    
 
     SDL_SetRenderScale(state->renderer,state->window_size,state->window_size);
 
@@ -713,6 +705,51 @@ void BattleScene(void *appstate){
 
     if(state->life>0){
         SDL_RenderTexture(state->renderer, state->me_texture, NULL, &state->me_rect);
+    }
+
+    for(auto& zoomout:state->current_Stage.zoomouts){
+        if(zoomout.outed){continue;}
+        if(zoomout.time<=state->time){
+            state->window_size *=zoomout.size;
+            if(state->me_rect.x+state->me_rect.w>state->window_w/state->window_size){
+                state->me_rect.x=state->window_w/state->window_size-state->me_rect.w;
+            }if(state->me_rect.y+state->me_rect.h>state->window_h/state->window_size){
+                state->me_rect.y=state->window_h/state->window_size-state->me_rect.h;
+            }
+            zoomout.outed=true;
+        }
+        if(zoomout.time-1000<=state->time){
+            if(zoomout.size<1){
+                SDL_SetRenderDrawColor(state->renderer,0,0,255,40);
+                SDL_FRect x_rect;
+                x_rect.x=state->window_w/state->window_size-50;
+                x_rect.y=0;
+                x_rect.w=50;
+                x_rect.h=state->window_h/state->window_size;
+                SDL_RenderFillRect(state->renderer,&x_rect);
+                SDL_FRect y_rect;
+                y_rect.x=0;
+                y_rect.y=state->window_h/state->window_size-50;
+                y_rect.w=state->window_w/state->window_size;
+                y_rect.h=50;
+                SDL_RenderFillRect(state->renderer,&y_rect);
+          
+            }else{
+                SDL_SetRenderDrawColor(state->renderer,255,0,0,40);
+                SDL_FRect x_rect;
+                x_rect.x=state->window_w/(state->window_size*zoomout.size);
+                x_rect.y=0;
+                x_rect.w=50;
+                x_rect.h=state->window_h/(state->window_size*zoomout.size)+50;
+                SDL_RenderFillRect(state->renderer,&x_rect);
+                SDL_FRect y_rect;
+                y_rect.x=0;
+                y_rect.y=state->window_h/(state->window_size*zoomout.size);
+                y_rect.w=state->window_w/(state->window_size*zoomout.size)+50;
+                y_rect.h=50;
+                SDL_RenderFillRect(state->renderer,&y_rect);
+            }
+        }
     }
 }
 
