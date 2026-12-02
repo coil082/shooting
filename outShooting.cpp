@@ -523,6 +523,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
                 if(event->button.x>dst_rect.x&&event->button.x<dst_rect.x+dst_rect.w&&event->button.y>dst_rect.y&&event->button.y<dst_rect.y+dst_rect.h){
                     state->powerups[state->powerup_numbers[i]]->effect(state);
                     state->powerup_numbers.clear();
+                    state->previousTime=chrono::high_resolution_clock::now();
                     state->scene = Scene::battle;
                     break;
                 }
