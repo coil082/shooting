@@ -8,9 +8,9 @@ class Creature{
         bool alive=true;
     public:
         SDL_FRect rect;
-        void move();
+        virtual void move(float speed_up=1);
         bool isAlive()const;
         void kill();
-        void update_dead(int window_w,int window_h);
+        virtual void update_dead(int window_w,int window_h);
         Creature(SDL_FRect rect_);
 };

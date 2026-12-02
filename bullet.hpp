@@ -12,7 +12,7 @@ private:
     bool fliped;
 public:
     Bullet(SDL_FRect rect_,BulletRotation rotation_);
-    void move(float speed_up=1);
-    void update_dead(int window_w,int window_h);
+    void move(float speed_up=1)override;
+    void update_dead(int window_w,int window_h)override;
     bool GetFliped();
 };
