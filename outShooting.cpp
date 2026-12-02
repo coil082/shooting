@@ -609,6 +609,11 @@ void BattleScene(void *appstate){
     for(auto& zoomout:state->current_Stage.zoomouts){
         if(zoomout.time<=state->time&&!zoomout.outed){
             state->window_size *=zoomout.size;
+            if(state->me_rect.x+state->me_rect.w>state->window_w/state->window_size){
+                state->me_rect.x=state->window_w/state->window_size-state->me_rect.w;
+            }if(state->me_rect.y+state->me_rect.h>state->window_h/state->window_size){
+                state->me_rect.y=state->window_h/state->window_size-state->me_rect.h;
+            }
             zoomout.outed=true;
         }
     }
