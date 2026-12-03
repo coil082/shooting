@@ -15,9 +15,11 @@ void Enemy::move(float speed_up){
         case movePattern::left:
             rect.y+=0.75f;
             rect.x-= 0.5f;
+            break;
         case movePattern::right:
             rect.y+=0.75f;
             rect.x+= 0.5f;
+            break;
     }
 
 }
