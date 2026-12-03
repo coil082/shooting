@@ -72,7 +72,7 @@ struct Powerup{
     SDL_Texture* description_texture;
     Powerup(AppState* state,string name,string description,function<void(void*)> effect):state(state),name(name),description(description),effect(effect),
     name_texture(SDL_CreateTextureFromSurface(state->renderer,TTF_RenderText_Blended(state->tiny_font,name.c_str(),name.size(),SDL_Color{255,255,255}))),
-    description_texture(SDL_CreateTextureFromSurface(state->renderer,TTF_RenderText_Blended(state->tiny_font,description.c_str(),description.size(),SDL_Color{255,255,255}))){} 
+    description_texture(SDL_CreateTextureFromSurface(state->renderer,TTF_RenderText_Blended_Wrapped(state->tiny_font,description.c_str(),description.size(),SDL_Color{255,255,255},170))){} 
 };
 
 
@@ -129,7 +129,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     enemy_surface = SDL_LoadPNG("/img/enemy.png");
     bullet_surface = SDL_LoadPNG("/img/bullet.png");
     enemy_bullet_surface = SDL_LoadPNG("/img/enemy_bullet1.png");
-    state->tiny_font = TTF_OpenFontIO(SDL_IOFromConstMem(tiny_ttf,tiny_ttf_len),true,18.0f);
+    state->tiny_font = TTF_OpenFontIO(SDL_IOFromConstMem(tiny_ttf,tiny_ttf_len),true,21.0f);
     life_surface = SDL_LoadPNG("/img/life.png");
     if(!surface){
         SDL_Log("Couldn't load png%s",SDL_GetError());
@@ -797,8 +797,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     }
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "speedup",
-        "new you is faster than old you!!!",
+        "Speed up",
+        "More faster than before",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
             state->speed *= 1.75;
@@ -807,8 +807,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "bullet size up",
-        "your bullet will kill more enemy.",
+        "Bullets size up",
+        "Your bullets become bigger",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
             state->bullet_size_up*=1.25;
@@ -817,8 +817,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "bullet speed up",
-        "your bullet will be fast.",
+        "Bullets speed up",
+        "Your bullets will be faster.",
         [](void* appstate)->void{
             AppState *state = (AppState *)appstate;
             state->bullet_speed_up*=1.5;
@@ -827,7 +827,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "life up",
+        "Life up",
         "2 life up",
         [](void* appstate)->void{
             AppState *state = (AppState*)appstate;
@@ -837,8 +837,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "be small",
-        "you will be small",
+        "Be small",
+        "You will become smaller",
         [](void* appstate)->void{
             AppState *state = (AppState*)appstate;
             state->me_rect.w*=0.75;
@@ -848,8 +848,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     ));
     state->powerups.push_back(make_unique<Powerup>(
         state,
-        "bullet cooldown down",
-        "you can shoot early",
+        "Rapid fire",
+        "You can shoot early",
         [](void* appstate)->void{
             AppState *state = (AppState*)appstate;
             state->bullet_cooldown_reset*=0.625;
@@ -1147,12 +1147,22 @@ void PowerupSelectScene(void *appstate){
         card_rect.y=50;
         SDL_SetRenderDrawColor(state->renderer,255,255,255,255);
         SDL_RenderRect(state->renderer,&card_rect);
+        float text_w,text_h;
+        SDL_GetTextureSize(state->powerups[state->powerup_numbers[i]]->name_texture,&text_w,&text_h);
         SDL_FRect name_rect;
-        name_rect.w=150;
-        name_rect.h=100;
-        name_rect.x=card_rect.x;
+        name_rect.w=text_w;
+        name_rect.h=text_h;
+        name_rect.x=card_rect.x+(card_rect.w-text_w)/2;
         name_rect.y=150;
         SDL_RenderTexture(state->renderer,state->powerups[state->powerup_numbers[i]]->name_texture,NULL,&name_rect);
+        float text_w2,text_h2;
+        SDL_GetTextureSize(state->powerups[state->powerup_numbers[i]]->description_texture,&text_w2,&text_h2);
+        SDL_FRect description_rect;
+        description_rect.w=text_w2;
+        description_rect.h=text_h2;
+        description_rect.x=card_rect.x+(card_rect.w-text_w2)/2;
+        description_rect.y=250;
+        SDL_RenderTexture(state->renderer,state->powerups[state->powerup_numbers[i]]->description_texture,NULL,&description_rect);
     }
 }
 
