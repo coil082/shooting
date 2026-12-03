@@ -1,6 +1,6 @@
 #include "creature.hpp"
 
-void Creature::move(){
+void Creature::move(float speed_up){
     rect.y+=0.75f;
 };
 bool Creature::isAlive()const{
