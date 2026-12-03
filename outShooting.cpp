@@ -860,30 +860,36 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
             dst_rect.h = 40.0f;
             dst_rect.x = (state->window_w - 100) / 2;
             dst_rect.y = (state->window_h - 100) / 2 + i * 60.0f;
-            if(event->type == SDL_EVENT_FINGER_DOWN||event->type == SDL_EVENT_MOUSE_BUTTON_DOWN){
-                if(event->button.x>dst_rect.x&&event->button.x<dst_rect.x+dst_rect.w&&event->button.y>dst_rect.y&&event->button.y<dst_rect.y+dst_rect.h){
-                    for(auto enemy_spawn:state->current_Stage.enemy_spawns){
-                        enemy_spawn.spawned=false;
-                    }
-                    state->life=5;
-                    state->exp = 0;
-                    state->goal_exp = 10;
-                    state->speed = 1;
-                    state->bullet_size_up=1;
-                    state->bullet_speed_up=1;
-                    state->bullet_cooldown_reset=500;
-                    state->me_rect.w=70;
-                    state->me_rect.h=70;
-                    state->current_Stage = state->stages[i];
-                    state->window_size = 1;
-                    state->time = 0.0f;
-                    state->me_rect.x = (800-state->me_rect.w)/2.0f;
-                    state->me_rect.y = (600-state->me_rect.h)/2.0f;
-                    state->previousTime = chrono::high_resolution_clock::now();
-                    state->enemies.clear();
-                    state->bullets.clear();
-                    state->scene = Scene::battle;
+            float x,y;
+            if(event->type == SDL_EVENT_MOUSE_BUTTON_DOWN){
+                x = event->button.x;
+                y = event->button.y;
+            }else if(event->type == SDL_EVENT_FINGER_DOWN){
+                x = event->tfinger.x*state->window_w;
+                y = event->tfinger.y*state->window_h;
+            }else{continue;}
+            if(x>dst_rect.x&&x<dst_rect.x+dst_rect.w&&y>dst_rect.y&&y<dst_rect.y+dst_rect.h){
+                for(auto enemy_spawn:state->current_Stage.enemy_spawns){
+                    enemy_spawn.spawned=false;
                 }
+                state->life=5;
+                state->exp = 0;
+                state->goal_exp = 10;
+                state->speed = 1;
+                state->bullet_size_up=1;
+                state->bullet_speed_up=1;
+                state->bullet_cooldown_reset=500;
+                state->me_rect.w=70;
+                state->me_rect.h=70;
+                state->current_Stage = state->stages[i];
+                state->window_size = 1;
+                state->time = 0.0f;
+                state->me_rect.x = (800-state->me_rect.w)/2.0f;
+                state->me_rect.y = (600-state->me_rect.h)/2.0f;
+                state->previousTime = chrono::high_resolution_clock::now();
+                state->enemies.clear();
+                state->bullets.clear();
+                state->scene = Scene::battle;
             }
         }
     }
