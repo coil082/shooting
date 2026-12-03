@@ -779,16 +779,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     state->stages[1].AddEnemy(Enemy({state->window_w/2.0f/11.0f*10-30,0,60,60},true,movePattern::normal),60000);
     state->stages[1].AddEnemy(Enemy({state->window_w/2.0f/11.0f*1-30,0,60,60},true,movePattern::normal),60000);
 
-    state->stages.push_back(Stage("1-3"));
-    state->stages[2].AddEnemy(Enemy({0,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({70,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({170,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({270,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({370,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({470,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({570,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({670,0,60.0f,60.0f},true),250);
-    state->stages[2].AddEnemy(Enemy({770,0,60.0f,60.0f},true),250);
     state->current_Stage=state->stages[0];
     for(auto& stage:state->stages){
         SDL_Surface *stage_text=TTF_RenderText_Blended(state->tiny_font, stage.GetName().c_str(), 3, SDL_Color{0,0,0,255});
